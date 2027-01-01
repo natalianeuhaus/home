@@ -251,8 +251,8 @@
 .installation-viewport{width:100%;height:min(56.25vw,100svh);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-behavior:auto;background:#000}
 .installation-viewport::-webkit-scrollbar{display:none}
 .installation-viewport:focus-visible{outline:1px solid #f1efe9;outline-offset:-2px}
-.installation-track{display:flex;width:100%;height:100%;gap:0}
-.installation-track video{display:block;flex:0 0 100%;width:100%;min-width:100%;height:100%;object-fit:contain;background:#000;scroll-snap-align:start}
+.installation-track{display:flex;width:max-content;height:100%;gap:0}
+.installation-track video{display:block;flex:0 0 var(--installation-panel-width,100vw);width:var(--installation-panel-width,100vw);min-width:0;max-width:none;height:100%;object-fit:contain;background:#000;scroll-snap-align:start}
 .installation-loop.is-pinned{height:var(--installation-stage-height,100svh)}
 .installation-loop.is-pinned .installation-screen{position:sticky;top:0}
 .installation-loop.is-pinned .installation-viewport{height:100svh;scroll-snap-type:none}
@@ -678,7 +678,7 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
   const pinQuery=window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const reduceQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  let maxX=0,travel=0,expectedX=0,pinned=false,index=0,inView=false,soundOn=false,pageFrame=0,measureFrame=0,mediaFrame=0;
+  let maxX=0,travel=0,panelWidth=0,expectedX=0,pinned=false,index=0,inView=false,soundOn=false,pageFrame=0,measureFrame=0,mediaFrame=0;
   const syncButton=()=>{
     button.setAttribute('aria-pressed',String(soundOn));
     button.setAttribute('aria-label',soundOn?'Turn sound off':'Turn sound on');
@@ -686,9 +686,9 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
   };
   const syncMedia=()=>{
     const width=viewport.clientWidth;
-    if(!width)return;
+    if(!width||!panelWidth)return;
     const x=viewport.scrollLeft;
-    index=clamp(Math.round(x/width),0,videos.length-1);
+    index=clamp(Math.floor((x+width/2)/panelWidth),0,videos.length-1);
     prev.hidden=x<2;
     next.hidden=x>maxX-2;
     if((document.activeElement===prev&&prev.hidden)||(document.activeElement===next&&next.hidden)){
@@ -698,7 +698,7 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     // Mute inactive clips before enabling the active clip, so the sound never overlaps.
     videos.forEach((video,i)=>{if(i!==index||!soundOn)video.muted=true});
     videos.forEach((video,i)=>{
-      const visible=Math.min(x+width,(i+1)*width)-Math.max(x,i*width)>2;
+      const visible=Math.min(x+width,(i+1)*panelWidth)-Math.max(x,i*panelWidth)>2;
       const shouldPlay=visible&&inView&&!document.hidden;
       const shouldMute=!soundOn||i!==index;
       const changed=video.muted!==shouldMute;
@@ -732,6 +732,9 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     stage.classList.toggle('is-pinned',pinned);
     const width=viewport.clientWidth,height=viewport.clientHeight;
     if(!width||!height)return;
+    // Let the native 16:9 frames abut rather than placing a black gutter inside each viewport-width slot.
+    panelWidth=Math.min(width,height*16/9);
+    viewport.style.setProperty('--installation-panel-width',panelWidth+'px');
     maxX=Math.max(0,viewport.scrollWidth-width);
     travel=pinned&&maxX?maxX*height/width:0;
     if(pinned)stage.style.setProperty('--installation-stage-height',(height+travel+1)+'px');
@@ -745,10 +748,10 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
   };
   const goTo=direction=>{
     const width=viewport.clientWidth;
-    if(!width)return;
+    if(!width||!panelWidth||!maxX)return;
     const x=viewport.scrollLeft;
-    const targetIndex=direction>0?Math.floor((x+2)/width)+1:Math.ceil((x-2)/width)-1;
-    const target=clamp(targetIndex*width,0,maxX);
+    const stops=videos.map((_,i)=>i===0?0:i===videos.length-1?maxX:clamp(i*panelWidth+(panelWidth-width)/2,0,maxX));
+    const target=direction>0?(stops.find(stop=>stop>x+2)??maxX):([...stops].reverse().find(stop=>stop<x-2)??0);
     const behavior=reduceQuery.matches?'instant':'smooth';
     if(pinned&&travel){
       const top=window.scrollY+stage.getBoundingClientRect().top;
