@@ -689,22 +689,24 @@ body.is-portfolio-menu-open .casebar .portfolio-menu-toggle {
   left: 12px;
 }
 
-/* Secondary navigation in the footer, with Research Work above the copyright. */
+/* Research Work rests just above the shared copyright divider. */
 .menu-panel.menu-standard{overflow-y:auto;overscroll-behavior-y:contain}
 .menu-standard .menu-groups{flex:1 0 auto}
-.menu-standard .menu-footer{flex-shrink:0;align-items:flex-end}
-.menu-standard .menu-footer-left{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
-.menu-standard .menu-footer a{display:inline-block;color:#e9e7df;opacity:.65;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:400;letter-spacing:.14em;line-height:1.6;text-transform:uppercase;text-decoration:none;transition:opacity .25s ease;white-space:nowrap}
-.menu-standard .menu-footer a:hover,.menu-standard .menu-footer a:focus-visible,.menu-standard .menu-footer a[aria-current="page"]{opacity:1;color:#e9e7df}
-.menu-standard .menu-footer a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.menu-standard .menu-research-footer{padding:0 64px 12px;flex-shrink:0;position:relative;z-index:2}
+.menu-standard .menu-footer{flex-shrink:0;align-items:center}
+.menu-standard .menu-research-footer a,.menu-standard .menu-footer a{display:inline-block;color:#e9e7df;opacity:.65;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:400;letter-spacing:.14em;line-height:1.6;text-transform:uppercase;text-decoration:none;transition:opacity .25s ease;white-space:nowrap}
+.menu-standard .menu-research-footer a:hover,.menu-standard .menu-research-footer a:focus-visible,.menu-standard .menu-research-footer a[aria-current="page"],.menu-standard .menu-footer a:hover,.menu-standard .menu-footer a:focus-visible{opacity:1;color:#e9e7df}
+.menu-standard .menu-research-footer a:focus-visible,.menu-standard .menu-footer a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.menu-panel.menu-standard.is-open > .menu-research-footer,.menu-panel.menu-standard[aria-hidden="false"] > .menu-research-footer{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+.menu-panel.menu-standard.is-open .menu-research-footer a,.menu-panel.menu-standard[aria-hidden="false"] .menu-research-footer a{pointer-events:auto!important;touch-action:manipulation}
 @media(max-width:760px),(max-width:960px) and (orientation:landscape){
- .menu-standard .menu-footer-left{gap:9px}
- .menu-standard .menu-footer a{font-size:11px}
- .menu-standard .menu-footer-left a{min-height:34px;padding:4px 0}
+ .menu-standard .menu-research-footer{padding:0 4px 8px}
+ .menu-standard .menu-footer a,.menu-standard .menu-research-footer a{font-size:11px}
+ .menu-standard .menu-research-footer a{min-height:34px;padding:4px 0}
 }
 @media(max-width:960px) and (orientation:landscape){
- .menu-standard .menu-footer-left{gap:5px}
- .menu-standard .menu-footer-left a{min-height:28px}
+ .menu-standard .menu-research-footer{padding-bottom:4px}
+ .menu-standard .menu-research-footer a{min-height:28px}
 }
 @media(max-height:730px) and (min-width:961px){
  .menu-standard .menu-links a{padding:12px 0 10px}
