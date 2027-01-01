@@ -246,6 +246,17 @@
 .scroll-photo-fade{opacity:0;transition:opacity 1.05s cubic-bezier(.22,.61,.36,1)}
 .scroll-photo-fade.is-photo-revealed,.scroll-photo-fade:focus-visible,.scroll-photo-fade:focus-within{opacity:1}
 @media(prefers-reduced-motion:reduce){.scroll-photo-fade{opacity:1!important;transition:none!important}}
+
+/* Optional installation text, accessible without interrupting the loop. */
+.installation-about-toggle{position:absolute;z-index:2;left:clamp(12px,2vw,26px);bottom:clamp(12px,2vw,26px);height:42px;display:flex;align-items:center;gap:12px;padding:0 13px;background:rgba(0,0,0,.45);color:#f1efe9;border:1px solid rgba(241,239,233,.42);border-radius:0;cursor:pointer;text-transform:uppercase;font:400 10px/1 var(--sans);letter-spacing:.13em;transition:background .25s ease,border-color .25s ease}
+.installation-about-toggle:hover,.installation-about-toggle:focus-visible,.installation-about-toggle[aria-expanded="true"]{background:rgba(0,0,0,.8);border-color:#f1efe9}
+.installation-about-toggle:focus-visible,.installation-about-panel:focus-visible{outline:2px solid #f1efe9;outline-offset:3px}
+.installation-about-mark{font:400 19px/1 var(--sans);letter-spacing:0}
+.installation-about-panel{position:absolute;z-index:2;left:clamp(12px,2vw,26px);bottom:calc(clamp(12px,2vw,26px) + 52px);width:min(680px,calc(100% - 2 * clamp(12px,2vw,26px)));max-height:calc(100% - 2 * clamp(12px,2vw,26px) - 52px);overflow:auto;overscroll-behavior:contain;padding:clamp(16px,2.7vw,36px);background:rgba(0,0,0,.78);border:1px solid rgba(241,239,233,.26);color:#f1efe9;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s linear .4s}
+.installation-about-panel.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .4s ease,visibility 0s}
+.installation-about-panel p{margin:0;font:400 clamp(17px,1.85vw,26px)/1.4 var(--serif);letter-spacing:-.012em}
+@media(max-width:600px){.installation-about-toggle{height:36px;font-size:9px;gap:8px;padding:0 10px}.installation-about-panel{bottom:calc(clamp(12px,2vw,26px) + 44px);max-height:calc(100% - 2 * clamp(12px,2vw,26px) - 44px);padding:12px 14px}.installation-about-panel p{font-size:14px;line-height:1.36}.installation-sound{height:36px;width:36px}}
+@media(prefers-reduced-motion:reduce){.installation-about-toggle,.installation-about-panel{transition:none!important}}
 </style>
 <link href="../assets/menu-standard.css?v=milk-hero-visible-20260906" rel="stylesheet"/></head>
 <body>
@@ -260,6 +271,12 @@
   <video id="installationVideo" autoplay muted loop playsinline preload="metadata" poster="./nevada-installation.webp" aria-label="Nevada installation video">
     <source src="./nevada-installation.mp4" type="video/mp4">
   </video>
+  <button class="installation-about-toggle" id="installationAboutToggle" type="button" aria-expanded="false" aria-controls="installationAboutPanel">
+    <span>About the installation</span><span class="installation-about-mark" aria-hidden="true">+</span>
+  </button>
+  <div class="installation-about-panel" id="installationAboutPanel" role="region" aria-label="About the installation" aria-hidden="true" tabindex="-1">
+    <p>Motion-activated heat lamps and a table of evidence formed an installation in which the viewer’s presence initiated a chain reaction. Each change in light triggered another, allowing the reaction to continue independently of human intervention, evoking the self-sustaining nature of nuclear fission.</p>
+  </div>
   <button class="installation-sound" id="installationSound" type="button" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on">
     <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
     <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
@@ -559,6 +576,27 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     photo.classList.add('scroll-photo-fade');
     photo.addEventListener('focus',()=>{observer.unobserve(photo);reveal(photo)},{once:true});
     observer.observe(photo);
+  });
+})();
+
+/* Expand or close the text without affecting video playback or audio. */
+(function(){
+  const toggle=document.getElementById('installationAboutToggle'),panel=document.getElementById('installationAboutPanel');
+  if(!toggle||!panel)return;
+  const mark=toggle.querySelector('.installation-about-mark');
+  const setOpen=open=>{
+    toggle.setAttribute('aria-expanded',String(open));
+    panel.setAttribute('aria-hidden',String(!open));
+    panel.tabIndex=open?0:-1;
+    panel.classList.toggle('is-open',open);
+    mark.textContent=open?'−':'+';
+  };
+  toggle.addEventListener('click',()=>setOpen(toggle.getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){
+      setOpen(false);
+      toggle.focus({preventScroll:true});
+    }
   });
 })();
 </script><script defer src="../assets/mobile-link-arrows.js?v=20260907-1"></script>
