@@ -688,3 +688,27 @@ body.is-portfolio-menu-open .casebar .portfolio-menu-toggle {
 .casebar .portfolio-menu-toggle::before {
   left: 12px;
 }
+
+/* Research Work: independent of the six numbered portfolio projects. */
+.menu-panel.menu-standard{overflow-y:auto;overscroll-behavior-y:contain}
+.menu-standard .menu-groups{flex:1 0 auto}
+.menu-standard .menu-footer{flex-shrink:0}
+.menu-standard .menu-secondary{margin-top:14px;padding-top:17px;border-top:1px solid rgba(255,255,255,.14)}
+.menu-standard .menu-secondary a,.menu-standard .menu-footer a{display:inline-block;color:#e9e7df;opacity:.65;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:400;letter-spacing:.14em;line-height:1.6;text-transform:uppercase;text-decoration:none;transition:opacity .25s ease}
+.menu-standard .menu-secondary a:hover,.menu-standard .menu-secondary a:focus-visible,.menu-standard .menu-secondary a[aria-current="page"],.menu-standard .menu-footer a:hover,.menu-standard .menu-footer a:focus-visible{opacity:1;color:#e9e7df}
+.menu-standard .menu-secondary a:focus-visible,.menu-standard .menu-footer a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.menu-panel.menu-standard.is-open .menu-secondary a,.menu-panel.menu-standard[aria-hidden="false"] .menu-secondary a{pointer-events:auto;touch-action:manipulation}
+@media(max-width:760px),(max-width:960px) and (orientation:landscape){
+  .menu-standard .menu-secondary{margin-top:8px;padding-top:14px}
+  .menu-standard .menu-secondary a{min-height:40px;padding:4px 0}
+  .menu-standard .menu-footer a{font-size:11px}
+}
+@media(max-width:960px) and (orientation:landscape){
+ .menu-standard .menu-secondary{margin-top:4px;padding-top:8px}
+ .menu-standard .menu-secondary a{min-height:30px}
+}
+@media(max-height:730px) and (min-width:961px){
+ .menu-standard .menu-links a{padding:12px 0 10px}
+ .menu-standard .menu-group,.menu-standard .menu-group:first-child{padding-bottom:18px}
+ .menu-standard .menu-footer{padding-top:20px}
+}
