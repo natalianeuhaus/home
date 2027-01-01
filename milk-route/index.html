@@ -257,6 +257,17 @@
 .installation-sound[aria-pressed="true"] .sound-off{display:none}
 @media(prefers-reduced-motion:reduce){.installation-sound{transition:none}}
 
+/* Installation film sequence: discreet arrows over the unchanged full-width frame. */
+.installation-nav{position:absolute;z-index:1;top:50%;transform:translateY(-50%);width:clamp(48px,5.5vw,76px);height:60px;display:grid;place-items:center;padding:0;background:transparent;border:0;color:#f1efe9;cursor:pointer;opacity:.78;transition:opacity .25s ease,transform .25s ease;filter:drop-shadow(0 1px 3px #000) drop-shadow(0 0 8px #000)}
+.installation-nav[hidden]{display:none}
+.installation-nav.prev{left:clamp(5px,1.4vw,24px)}.installation-nav.next{right:clamp(5px,1.4vw,24px)}
+.installation-nav svg{width:100%;max-width:50px;height:24px;overflow:visible;pointer-events:none}
+.installation-nav:hover,.installation-nav:focus-visible{opacity:1}
+.installation-nav.prev:hover{transform:translate(-3px,-50%)}.installation-nav.next:hover{transform:translate(3px,-50%)}
+.installation-nav:focus-visible{outline:1px solid currentColor;outline-offset:2px}
+@media(max-width:600px){.installation-nav svg{width:32px}.installation-nav{height:48px}}
+@media(prefers-reduced-motion:reduce){.installation-nav{transition:none}}
+
 /* Lower photographic sequence: a gentle, one-time reveal on scroll. */
 .scroll-photo-fade{opacity:0;transition:opacity 1.05s cubic-bezier(.22,.61,.36,1)}
 .scroll-photo-fade.is-photo-revealed,.scroll-photo-fade:focus-visible,.scroll-photo-fade:focus-within{opacity:1}
@@ -327,6 +338,8 @@ html.archive-horizontal-ready{scrollbar-gutter:stable}
   <video id="installationVideo" autoplay muted loop playsinline preload="metadata" poster="./nevada-installation.webp" aria-label="Nevada installation video">
     <source src="./nevada-installation.mp4" type="video/mp4">
   </video>
+  <button class="installation-nav prev" id="installationPrev" type="button" aria-label="Previous installation video" aria-controls="installationVideo" hidden><svg viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M50 12H2m0 0 9-9M2 12l9 9"/></svg></button>
+  <button class="installation-nav next" id="installationNext" type="button" aria-label="Next installation video" aria-controls="installationVideo"><svg viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 12h48m0 0-9-9m9 9-9 9"/></svg></button>
   <button class="installation-about-toggle" id="installationAboutToggle" type="button" aria-expanded="false" aria-controls="installationAboutPanel">
     <span>About the installation</span><span class="installation-about-mark" aria-hidden="true">+</span>
   </button>
@@ -637,11 +650,21 @@ filmModal.onclick=e=>{if(e.target===filmModal||e.target.classList.contains('film
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&filmModal.classList.contains('open'))closeFilm()});
 const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=document.getElementById('testScaleImage'),reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(testScaleCopy&&testScaleImage&&!reduceMotion&&'IntersectionObserver'in window){const fullText=testScaleCopy.getAttribute('aria-label');let started=false,index=0;testScaleCopy.textContent='';testScaleCopy.classList.add('is-typing');const typeNext=()=>{if(index>=fullText.length){testScaleCopy.classList.remove('is-typing');testScaleCopy.classList.add('is-complete');return}const character=fullText[index++];testScaleCopy.textContent+=character;const delay=character===' '?38:/[.!?]/.test(character)?420:/[,;:—]/.test(character)?220:55+Math.random()*45;setTimeout(typeNext,delay)};const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting||started)return;started=true;observer.disconnect();typeNext()},{threshold:.15});observer.observe(testScaleImage)}
 
-/* Installation loop: autoplay muted; sound is enabled only by a visitor. */
+/* Installation video sequence: one looping clip at a time. */
 (function(){
   const video=document.getElementById('installationVideo'),button=document.getElementById('installationSound');
   if(!video||!button)return;
-  let inView=true;
+  const prev=document.getElementById('installationPrev'),next=document.getElementById('installationNext');
+  const clips=[
+    {src:'./nevada-installation.mp4',poster:'./nevada-installation.webp',label:'Nevada installation video 1 of 2'},
+    {src:'./milk-installation-second.mp4',label:'Nevada installation video 2 of 2'}
+  ];
+  let inView=true,index=0;
+  const syncNavigation=()=>{
+    prev.hidden=index===0;
+    next.hidden=index===clips.length-1;
+    video.setAttribute('aria-label','Nevada installation video '+(index+1)+' of '+clips.length);
+  };
   const syncButton=()=>{
     const soundOn=!video.muted;
     button.setAttribute('aria-pressed',String(soundOn));
@@ -649,6 +672,24 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     button.title=soundOn?'Turn sound off':'Turn sound on';
   };
   const play=()=>video.play().catch(()=>{});
+  const select=(target,trigger)=>{
+    if(target<0||target>=clips.length||target===index)return;
+    video.pause();
+    index=target;
+    const clip=clips[index],muted=video.muted;
+    if(clip.poster)video.poster=clip.poster;else video.removeAttribute('poster');
+    video.src=clip.src;
+    video.muted=muted;
+    video.load();
+    syncNavigation();
+    if(inView&&!document.hidden)play();
+    if(trigger===document.activeElement&&trigger.hidden){
+      (prev.hidden?next:prev).focus({preventScroll:true});
+    }
+  };
+  prev.addEventListener('click',()=>select(index-1,prev));
+  next.addEventListener('click',()=>select(index+1,next));
+  syncNavigation();
   button.addEventListener('click',()=>{
     video.muted=!video.muted;
     syncButton();
