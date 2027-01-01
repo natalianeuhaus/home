@@ -248,12 +248,12 @@
 /* Nevada installation video — preserve the complete composition. */
 .installation-loop{position:relative;background:#000;border-bottom:1px solid var(--line)}
 .installation-screen{position:relative;width:100%;background:#000}
-.installation-viewport{width:100%;height:min(56.25vw,100svh);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:auto;background:#000}
+.installation-viewport{width:100%;height:min(56.25vw,100svh);overflow:hidden;scrollbar-width:none;scroll-behavior:auto;background:#000;touch-action:pan-y pinch-zoom}
 .installation-viewport::-webkit-scrollbar{display:none}
 .installation-viewport:focus-visible{outline:1px solid #f1efe9;outline-offset:-2px}
 .installation-track{display:flex;width:max-content;height:100%;gap:0}
-.installation-track video{display:block;flex:0 0 var(--installation-panel-width,100vw);width:var(--installation-panel-width,100vw);min-width:0;max-width:none;height:100%;object-fit:contain;background:#000;scroll-snap-align:start}
-@media(min-width:761px){.installation-viewport{height:100svh;scroll-snap-type:none}}
+.installation-track video{display:block;flex:0 0 var(--installation-panel-width,100vw);width:var(--installation-panel-width,100vw);min-width:0;max-width:none;height:100%;object-fit:contain;background:#000}
+@media(min-width:761px){.installation-viewport{height:100svh}}
 @media(prefers-reduced-motion:reduce){.installation-viewport{scroll-behavior:auto}}
 .installation-sound{position:absolute;bottom:clamp(12px,2vw,26px);right:clamp(12px,2vw,26px);width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(241,239,233,.42);border-radius:50%;background:rgba(0,0,0,.45);color:#f1efe9;cursor:pointer;transition:background .2s ease,border-color .2s ease}
 .installation-sound:hover,.installation-sound:focus-visible{background:rgba(0,0,0,.8);border-color:#f1efe9}
@@ -343,7 +343,7 @@ html.archive-horizontal-ready{scrollbar-gutter:stable}
 <section class="route pad"><div class="label">03 / THE ROUTE</div><div class="route-intro"><h2>A contamination pathway disguised as an ordinary food chain.</h2></div><div class="route-line" id="milkRouteChain" aria-label="Radioactive contamination pathway from Nevada atmospheric testing through pasture, cow, milk, and the body"><div class="node" style="--delay:0s"><b>NEVADA</b><small>atmospheric testing</small></div><div class="arrow" style="--delay:.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:1.05s"><b>PASTURE</b><small>fallout on forage</small></div><div class="arrow" style="--delay:1.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:2.05s"><b>COW</b><small>biological uptake</small></div><div class="arrow" style="--delay:2.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:3.05s"><b>MILK</b><small>daily distribution</small></div><div class="arrow" style="--delay:3.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:4.05s"><b>BODY</b><small>thyroid / generations</small></div></div></section>
 <section class="installation-loop" id="installationGallery" aria-label="Nevada installation videos">
   <div class="installation-screen" id="installationScreen">
-    <div class="installation-viewport" id="installationViewport" tabindex="0" role="region" aria-label="Scroll or swipe through the installation videos">
+    <div class="installation-viewport" id="installationViewport" tabindex="-1" role="region" aria-label="Installation videos">
       <div class="installation-track" id="installationTrack">
         <video id="installationVideo" autoplay muted loop playsinline preload="metadata" poster="./nevada-installation.webp" aria-label="Nevada installation video 1 of 2">
           <source src="./nevada-installation.mp4" type="video/mp4">
@@ -666,7 +666,7 @@ filmModal.onclick=e=>{if(e.target===filmModal||e.target.classList.contains('film
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&filmModal.classList.contains('open'))closeFilm()});
 const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=document.getElementById('testScaleImage'),reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(testScaleCopy&&testScaleImage&&!reduceMotion&&'IntersectionObserver'in window){const fullText=testScaleCopy.getAttribute('aria-label');let started=false,index=0;testScaleCopy.textContent='';testScaleCopy.classList.add('is-typing');const typeNext=()=>{if(index>=fullText.length){testScaleCopy.classList.remove('is-typing');testScaleCopy.classList.add('is-complete');return}const character=fullText[index++];testScaleCopy.textContent+=character;const delay=character===' '?38:/[.!?]/.test(character)?420:/[,;:—]/.test(character)?220:55+Math.random()*45;setTimeout(typeNext,delay)};const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting||started)return;started=true;observer.disconnect();typeNext()},{threshold:.15});observer.observe(testScaleImage)}
 
-/* Installation films: native horizontal scrolling only; vertical page scrolling remains free. */
+/* Installation films: arrows alone advance the horizontal strip; page scrolling remains free. */
 (function(){
   const stage=document.getElementById('installationGallery'),screen=document.getElementById('installationScreen'),viewport=document.getElementById('installationViewport'),track=document.getElementById('installationTrack'),button=document.getElementById('installationSound'),prev=document.getElementById('installationPrev'),next=document.getElementById('installationNext');
   if(!stage||!screen||!viewport||!track||!button||!prev||!next)return;
@@ -736,11 +736,7 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
   };
   prev.addEventListener('click',()=>goTo(-1));
   next.addEventListener('click',()=>goTo(1));
-  viewport.addEventListener('keydown',event=>{
-    if(event.target!==viewport||!['ArrowRight','ArrowLeft'].includes(event.key))return;
-    event.preventDefault();goTo(event.key==='ArrowRight'?1:-1);
-  });
-  viewport.addEventListener('scroll',queueMedia,{passive:true});
+   viewport.addEventListener('scroll',queueMedia,{passive:true});
   button.addEventListener('click',()=>{soundOn=!soundOn;syncButton();syncMedia()});
   document.addEventListener('visibilitychange',syncMedia);
   if('IntersectionObserver' in window){
