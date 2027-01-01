@@ -248,14 +248,12 @@
 /* Nevada installation video — preserve the complete composition. */
 .installation-loop{position:relative;background:#000;border-bottom:1px solid var(--line)}
 .installation-screen{position:relative;width:100%;background:#000}
-.installation-viewport{width:100%;height:min(56.25vw,100svh);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-behavior:auto;background:#000}
+.installation-viewport{width:100%;height:min(56.25vw,100svh);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:auto;background:#000}
 .installation-viewport::-webkit-scrollbar{display:none}
 .installation-viewport:focus-visible{outline:1px solid #f1efe9;outline-offset:-2px}
 .installation-track{display:flex;width:max-content;height:100%;gap:0}
 .installation-track video{display:block;flex:0 0 var(--installation-panel-width,100vw);width:var(--installation-panel-width,100vw);min-width:0;max-width:none;height:100%;object-fit:contain;background:#000;scroll-snap-align:start}
-.installation-loop.is-pinned{height:var(--installation-stage-height,100svh)}
-.installation-loop.is-pinned .installation-screen{position:sticky;top:0}
-.installation-loop.is-pinned .installation-viewport{height:100svh;scroll-snap-type:none}
+@media(min-width:761px){.installation-viewport{height:100svh;scroll-snap-type:none}}
 @media(prefers-reduced-motion:reduce){.installation-viewport{scroll-behavior:auto}}
 .installation-sound{position:absolute;bottom:clamp(12px,2vw,26px);right:clamp(12px,2vw,26px);width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(241,239,233,.42);border-radius:50%;background:rgba(0,0,0,.45);color:#f1efe9;cursor:pointer;transition:background .2s ease,border-color .2s ease}
 .installation-sound:hover,.installation-sound:focus-visible{background:rgba(0,0,0,.8);border-color:#f1efe9}
@@ -668,17 +666,15 @@ filmModal.onclick=e=>{if(e.target===filmModal||e.target.classList.contains('film
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&filmModal.classList.contains('open'))closeFilm()});
 const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=document.getElementById('testScaleImage'),reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(testScaleCopy&&testScaleImage&&!reduceMotion&&'IntersectionObserver'in window){const fullText=testScaleCopy.getAttribute('aria-label');let started=false,index=0;testScaleCopy.textContent='';testScaleCopy.classList.add('is-typing');const typeNext=()=>{if(index>=fullText.length){testScaleCopy.classList.remove('is-typing');testScaleCopy.classList.add('is-complete');return}const character=fullText[index++];testScaleCopy.textContent+=character;const delay=character===' '?38:/[.!?]/.test(character)?420:/[,;:—]/.test(character)?220:55+Math.random()*45;setTimeout(typeNext,delay)};const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting||started)return;started=true;observer.disconnect();typeNext()},{threshold:.15});observer.observe(testScaleImage)}
 
-/* Installation films: page scrolling drives the full-screen strip on desktop;
-   touch and reduced-motion visitors keep native horizontal swipe. */
+/* Installation films: native horizontal scrolling only; vertical page scrolling remains free. */
 (function(){
   const stage=document.getElementById('installationGallery'),screen=document.getElementById('installationScreen'),viewport=document.getElementById('installationViewport'),track=document.getElementById('installationTrack'),button=document.getElementById('installationSound'),prev=document.getElementById('installationPrev'),next=document.getElementById('installationNext');
   if(!stage||!screen||!viewport||!track||!button||!prev||!next)return;
   const videos=[...track.querySelectorAll('video')];
   if(!videos.length)return;
-  const pinQuery=window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const reduceQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  let maxX=0,travel=0,panelWidth=0,expectedX=0,pinned=false,index=0,inView=false,soundOn=false,pageFrame=0,measureFrame=0,mediaFrame=0;
+  let maxX=0,panelWidth=0,index=0,inView=false,soundOn=false,measureFrame=0,mediaFrame=0;
   const syncButton=()=>{
     button.setAttribute('aria-pressed',String(soundOn));
     button.setAttribute('aria-label',soundOn?'Turn sound off':'Turn sound on');
@@ -716,30 +712,13 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     if(mediaFrame)return;
     mediaFrame=requestAnimationFrame(()=>{mediaFrame=0;syncMedia()});
   };
-  const updateFromPage=()=>{
-    if(!pinned||!travel)return;
-    expectedX=clamp(-stage.getBoundingClientRect().top/travel,0,1)*maxX;
-    if(Math.abs(viewport.scrollLeft-expectedX)>1)viewport.scrollLeft=expectedX;
-    expectedX=viewport.scrollLeft;
-    queueMedia();
-  };
-  const queuePageUpdate=()=>{
-    if(pageFrame)return;
-    pageFrame=requestAnimationFrame(()=>{pageFrame=0;updateFromPage();queueMedia()});
-  };
   const measure=()=>{
-    pinned=pinQuery.matches;
-    stage.classList.toggle('is-pinned',pinned);
     const width=viewport.clientWidth,height=viewport.clientHeight;
     if(!width||!height)return;
     // Let the native 16:9 frames abut rather than placing a black gutter inside each viewport-width slot.
     panelWidth=Math.min(width,height*16/9);
     viewport.style.setProperty('--installation-panel-width',panelWidth+'px');
     maxX=Math.max(0,viewport.scrollWidth-width);
-    travel=pinned&&maxX?maxX*height/width:0;
-    if(pinned)stage.style.setProperty('--installation-stage-height',(height+travel+1)+'px');
-    else stage.style.removeProperty('--installation-stage-height');
-    if(pinned)updateFromPage();
     syncMedia();
   };
   const queueMeasure=()=>{
@@ -753,10 +732,7 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     const stops=videos.map((_,i)=>i===0?0:i===videos.length-1?maxX:clamp(i*panelWidth+(panelWidth-width)/2,0,maxX));
     const target=direction>0?(stops.find(stop=>stop>x+2)??maxX):([...stops].reverse().find(stop=>stop<x-2)??0);
     const behavior=reduceQuery.matches?'instant':'smooth';
-    if(pinned&&travel){
-      const top=window.scrollY+stage.getBoundingClientRect().top;
-      window.scrollTo({top:top+(target/maxX)*travel,behavior});
-    }else viewport.scrollTo({left:target,behavior});
+    viewport.scrollTo({left:target,behavior});
   };
   prev.addEventListener('click',()=>goTo(-1));
   next.addEventListener('click',()=>goTo(1));
@@ -764,14 +740,7 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     if(event.target!==viewport||!['ArrowRight','ArrowLeft'].includes(event.key))return;
     event.preventDefault();goTo(event.key==='ArrowRight'?1:-1);
   });
-  viewport.addEventListener('scroll',()=>{
-    if(pinned&&maxX&&Math.abs(viewport.scrollLeft-expectedX)>2){
-      expectedX=viewport.scrollLeft;
-      const top=window.scrollY+stage.getBoundingClientRect().top;
-      window.scrollTo({top:top+(expectedX/maxX)*travel,behavior:'instant'});
-    }
-    queueMedia();
-  },{passive:true});
+  viewport.addEventListener('scroll',queueMedia,{passive:true});
   button.addEventListener('click',()=>{soundOn=!soundOn;syncButton();syncMedia()});
   document.addEventListener('visibilitychange',syncMedia);
   if('IntersectionObserver' in window){
@@ -782,10 +751,7 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
     window.addEventListener('scroll',updateVisible,{passive:true});updateVisible();
   }
   videos.forEach((video,i)=>video.setAttribute('aria-label','Nevada installation video '+(i+1)+' of '+videos.length));
-  window.addEventListener('scroll',queuePageUpdate,{passive:true});
   window.addEventListener('resize',queueMeasure,{passive:true});
-  if(pinQuery.addEventListener)pinQuery.addEventListener('change',queueMeasure);
-  else pinQuery.addListener(queueMeasure);
   if('ResizeObserver' in window)new ResizeObserver(queueMeasure).observe(viewport);
   syncButton();measure();
 })();
