@@ -241,6 +241,11 @@
 .installation-sound[aria-pressed="true"] .sound-on{display:block}
 .installation-sound[aria-pressed="true"] .sound-off{display:none}
 @media(prefers-reduced-motion:reduce){.installation-sound{transition:none}}
+
+/* Lower photographic sequence: a gentle, one-time reveal on scroll. */
+.scroll-photo-fade{opacity:0;transition:opacity 1.05s cubic-bezier(.22,.61,.36,1)}
+.scroll-photo-fade.is-photo-revealed,.scroll-photo-fade:focus-visible,.scroll-photo-fade:focus-within{opacity:1}
+@media(prefers-reduced-motion:reduce){.scroll-photo-fade{opacity:1!important;transition:none!important}}
 </style>
 <link href="../assets/menu-standard.css?v=milk-hero-visible-20260906" rel="stylesheet"/></head>
 <body>
@@ -530,6 +535,31 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&inView)play();else video.pause()});
   syncButton();
+})();
+
+/* Reveal the photographs below the installation as they enter the viewport. */
+(function(){
+  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const photos=[...document.querySelectorAll('.closing-pair > img,#testScaleImage > img,#archiveMosaicGrid .archive-photo')];
+  if(!photos.length)return;
+  const reveal=target=>target.classList.add('is-photo-revealed');
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      const target=entry.target;
+      observer.unobserve(target);
+      const img=target.matches('img')?target:target.querySelector('img');
+      if(!img||img.complete){reveal(target);return}
+      img.addEventListener('load',()=>reveal(target),{once:true});
+      img.addEventListener('error',()=>reveal(target),{once:true});
+      if(img.complete)reveal(target);
+    });
+  },{threshold:.08,rootMargin:'0px 0px -4% 0px'});
+  photos.forEach(photo=>{
+    photo.classList.add('scroll-photo-fade');
+    photo.addEventListener('focus',()=>{observer.unobserve(photo);reveal(photo)},{once:true});
+    observer.observe(photo);
+  });
 })();
 </script><script defer src="../assets/mobile-link-arrows.js?v=20260907-1"></script>
 </body></html>
