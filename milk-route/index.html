@@ -297,6 +297,22 @@ html.archive-horizontal-ready{scrollbar-gutter:stable}
   .archive-gallery-stage.is-horizontal .archive-row--full .archive-photo--full{height:100%;aspect-ratio:auto;background:#000}
   .archive-gallery-stage.is-horizontal .archive-row--full .archive-photo--full img{object-fit:contain}
 }
+
+/* Preserve the complete 2800 × 1864 desert photograph at full gallery height. */
+.archive-row--desert-wide .archive-photo--follow{background:#050505}
+.archive-row--desert-wide .archive-photo--follow img{object-fit:contain;object-position:center}
+.archive-row--desert-wide .archive-photo--follow:hover img,.archive-row--desert-wide .archive-photo--follow:focus-visible img{transform:none}
+@media(min-width:761px){
+  .archive-gallery-stage.is-horizontal .archive-row.archive-row--desert-wide{
+    --desert-frame-width:calc(100svh * 1.502145923);
+    --table-frame-width:calc(var(--archive-panel-width) * .666666667);
+    width:calc(var(--desert-frame-width) + var(--table-frame-width));
+    flex-basis:calc(var(--desert-frame-width) + var(--table-frame-width));
+    grid-template-columns:var(--desert-frame-width) var(--table-frame-width)
+  }
+  .archive-gallery-stage.is-horizontal .archive-row--desert-wide .archive-photo--follow{grid-column:1;grid-row:1/span 2}
+  .archive-gallery-stage.is-horizontal .archive-row--desert-wide .archive-photo--lead{grid-column:2;grid-row:1/span 2}
+}
 </style>
 <link href="../assets/menu-standard.css?v=milk-hero-visible-20260906" rel="stylesheet"/></head>
 <body>
@@ -484,6 +500,7 @@ for(let batchIndex=0;batchIndex<featuredRecordOrder.length;batchIndex++){
     [swapDeerAndPlanes?'lead':'follow',firstPhoto+5]
   ].filter(([,index])=>!excludedPhotoNumbers.has(index+1));
   if(invertedTiles.length===2)inverted.classList.add('archive-row--duo');
+  if(invertedTiles.length===2&&invertedTiles.some(([,index])=>index+1===12))inverted.classList.add('archive-row--desert-wide');
   inverted.append(...invertedTiles.map(([position,index])=>makeArchiveTile('photo',index,position)));
   archiveGrid.append(normal,...(full.childElementCount?[full]:[]),inverted);
 }
