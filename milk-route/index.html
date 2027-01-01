@@ -257,6 +257,31 @@
 .installation-about-panel p{margin:0;font:400 clamp(17px,1.85vw,26px)/1.4 var(--serif);letter-spacing:-.012em}
 @media(max-width:600px){.installation-about-toggle{height:36px;font-size:9px;gap:8px;padding:0 10px}.installation-about-panel{bottom:calc(clamp(12px,2vw,26px) + 44px);max-height:calc(100% - 2 * clamp(12px,2vw,26px) - 44px);padding:12px 14px}.installation-about-panel p{font-size:14px;line-height:1.36}.installation-sound{height:36px;width:36px}}
 @media(prefers-reduced-motion:reduce){.installation-about-toggle,.installation-about-panel{transition:none!important}}
+
+/* Full-screen horizontal archive: the original rows become adjacent panels. */
+.archive-scroll-hint{display:none}
+.archive-scroll-hint.is-visible{display:inline}
+.archive-gallery-stage.is-horizontal{position:relative;width:calc(100% + var(--pad) + var(--pad));margin-left:calc(0px - var(--pad));--archive-panel-width:100vw}
+.archive-gallery-stage.is-horizontal .archive-gallery-viewport{position:relative;width:100%;height:100svh;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-behavior:auto;background:#050505}
+.archive-gallery-stage.is-horizontal .archive-gallery-viewport::-webkit-scrollbar{display:none}
+.archive-gallery-stage.is-horizontal .archive-gallery-viewport:focus-visible{outline:1px solid #f1efe9;outline-offset:-2px}
+.archive-gallery-stage.is-horizontal .archive-mosaic-grid{display:flex;flex-direction:row;gap:0;width:max-content;height:100%;margin:0}
+.archive-gallery-stage.is-horizontal .archive-row{width:var(--archive-panel-width);flex:0 0 var(--archive-panel-width);height:100%;min-height:0}
+.archive-gallery-stage.is-horizontal:not(.is-pinned) .archive-gallery-viewport{scroll-snap-type:x mandatory}
+.archive-gallery-stage.is-horizontal:not(.is-pinned) .archive-row{scroll-snap-align:start}
+.archive-gallery-stage.is-pinned{height:var(--archive-stage-height,100svh)}
+.archive-gallery-stage.is-pinned .archive-gallery-viewport{position:sticky;top:0}
+html.archive-horizontal-ready{scrollbar-gutter:stable}
+@media(max-width:760px){
+  .archive-gallery-stage.is-horizontal .archive-row:not(.archive-row--full){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,56fr) minmax(0,44fr)}
+  .archive-gallery-stage.is-horizontal .archive-row .archive-tile{height:100%;aspect-ratio:auto}
+  .archive-gallery-stage.is-horizontal .archive-row .archive-photo--lead{grid-column:1/span 2!important;grid-row:1!important}
+  .archive-gallery-stage.is-horizontal .archive-row:not(.archive-row--inverted) .archive-document{grid-column:1!important;grid-row:2!important}
+  .archive-gallery-stage.is-horizontal .archive-row:not(.archive-row--inverted) .archive-photo--follow{grid-column:2!important;grid-row:2!important}
+  .archive-gallery-stage.is-horizontal .archive-row--inverted.archive-row--duo .archive-photo--follow{grid-column:1/span 2!important;grid-row:2!important}
+  .archive-gallery-stage.is-horizontal .archive-row--full .archive-photo--full{height:100%;aspect-ratio:auto;background:#000}
+  .archive-gallery-stage.is-horizontal .archive-row--full .archive-photo--full img{object-fit:contain}
+}
 </style>
 <link href="../assets/menu-standard.css?v=milk-hero-visible-20260906" rel="stylesheet"/></head>
 <body>
@@ -330,9 +355,13 @@
       </svg>
       <figcaption class="archive-route-footline"><span>TEST AND TRAINING RANGE →&#65038; NUCLEAR TEST SITE →&#65038; THE ROAD</span><span>GIS BOUNDARIES: DOD / NDEP · ROAD STUDY: OSM</span></figcaption>
     </figure>
-    <div class="archive-mosaic-key"><span>46 PHOTOGRAPHS</span><span>SELECTED ARCHIVAL RECORDS</span><span>CLICK / TAP TO VIEW FULLSCREEN ↗&#65038;</span></div>
+    <div class="archive-mosaic-key"><span>46 PHOTOGRAPHS</span><span>SELECTED ARCHIVAL RECORDS</span><span class="archive-scroll-hint" id="archiveScrollHint">SCROLL TO EXPLORE →</span><span>CLICK / TAP TO VIEW FULLSCREEN ↗&#65038;</span></div>
   </div>
-  <div class="archive-mosaic-grid" id="archiveMosaicGrid"></div>
+  <div class="archive-gallery-stage" id="archiveGalleryStage">
+    <div class="archive-gallery-viewport" id="archiveGalleryViewport" aria-label="Horizontal photographic mosaic">
+      <div class="archive-mosaic-grid" id="archiveMosaicGrid"></div>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -554,6 +583,67 @@ const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=docu
   syncButton();
 })();
 
+
+/* Advance through the panoramic mosaic with ordinary page scrolling on desktop.
+   Touch devices and reduced-motion preferences retain a native horizontal gallery. */
+(function(){
+  const stage=document.getElementById('archiveGalleryStage'),viewport=document.getElementById('archiveGalleryViewport'),grid=document.getElementById('archiveMosaicGrid'),hint=document.getElementById('archiveScrollHint');
+  if(!stage||!viewport||!grid||!grid.children.length)return;
+  const pinQuery=window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let maxX=0,travel=0,expectedX=0,frame=0,measureFrame=0,pinned=false;
+  stage.classList.add('is-horizontal');
+  viewport.tabIndex=0;
+  if(hint)hint.classList.add('is-visible');
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const updateFromPage=()=>{
+    if(!pinned||!travel)return;
+    const progress=clamp(-stage.getBoundingClientRect().top/travel,0,1);
+    expectedX=progress*maxX;
+    if(Math.abs(viewport.scrollLeft-expectedX)>1)viewport.scrollLeft=expectedX;
+    expectedX=viewport.scrollLeft;
+  };
+  const queuePageUpdate=()=>{
+    if(!pinned||frame)return;
+    frame=requestAnimationFrame(()=>{frame=0;updateFromPage()});
+  };
+  const measure=()=>{
+    const previousPinned=pinned;
+    pinned=pinQuery.matches;
+    stage.classList.toggle('is-pinned',pinned);
+    document.documentElement.classList.toggle('archive-horizontal-ready',pinned);
+    if(hint)hint.textContent=pinned?'SCROLL TO EXPLORE →':'SWIPE / SCROLL TO EXPLORE →';
+    const width=viewport.clientWidth,height=viewport.clientHeight;
+    if(!width||!height)return;
+    stage.style.setProperty('--archive-panel-width',width+'px');
+    maxX=Math.max(0,grid.scrollWidth-width);
+    travel=pinned&&maxX?maxX*height/width:0;
+    if(pinned)stage.style.setProperty('--archive-stage-height',(height+travel)+'px');
+    else stage.style.removeProperty('--archive-stage-height');
+    if(pinned)updateFromPage();
+    else if(previousPinned)expectedX=viewport.scrollLeft;
+  };
+  const queueMeasure=()=>{
+    if(measureFrame)return;
+    measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure()});
+  };
+  viewport.addEventListener('scroll',()=>{
+    if(!pinned||!maxX||Math.abs(viewport.scrollLeft-expectedX)<2)return;
+    expectedX=viewport.scrollLeft;
+    const top=window.scrollY+stage.getBoundingClientRect().top;
+    window.scrollTo({top:top+(expectedX/maxX)*travel,behavior:'instant'});
+  },{passive:true});
+  viewport.addEventListener('keydown',event=>{
+    if(event.target!==viewport||!['ArrowRight','ArrowLeft'].includes(event.key))return;
+    event.preventDefault();
+    viewport.scrollLeft=clamp(viewport.scrollLeft+(event.key==='ArrowRight'?1:-1)*viewport.clientWidth,0,maxX);
+  });
+  window.addEventListener('scroll',queuePageUpdate,{passive:true});
+  window.addEventListener('resize',queueMeasure,{passive:true});
+  if(pinQuery.addEventListener)pinQuery.addEventListener('change',queueMeasure);
+  else pinQuery.addListener(queueMeasure);
+  if('ResizeObserver' in window)new ResizeObserver(queueMeasure).observe(viewport);
+  measure();
+})();
 /* Reveal the photographs below the installation as they enter the viewport. */
 (function(){
   if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
