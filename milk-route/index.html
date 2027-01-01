@@ -246,8 +246,17 @@
 @media(prefers-reduced-motion:reduce){.archive-row .archive-tile img,.archive-row .archive-caption,.archive-evidence-title{transition:none}}
 
 /* Nevada installation video — preserve the complete composition. */
-.installation-loop{position:relative;background:#000;border-bottom:1px solid var(--line);overflow:hidden}
-.installation-loop video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
+.installation-loop{position:relative;background:#000;border-bottom:1px solid var(--line)}
+.installation-screen{position:relative;width:100%;background:#000}
+.installation-viewport{width:100%;height:min(56.25vw,100svh);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-behavior:auto;background:#000}
+.installation-viewport::-webkit-scrollbar{display:none}
+.installation-viewport:focus-visible{outline:1px solid #f1efe9;outline-offset:-2px}
+.installation-track{display:flex;width:100%;height:100%;gap:0}
+.installation-track video{display:block;flex:0 0 100%;width:100%;min-width:100%;height:100%;object-fit:contain;background:#000;scroll-snap-align:start}
+.installation-loop.is-pinned{height:var(--installation-stage-height,100svh)}
+.installation-loop.is-pinned .installation-screen{position:sticky;top:0}
+.installation-loop.is-pinned .installation-viewport{height:100svh;scroll-snap-type:none}
+@media(prefers-reduced-motion:reduce){.installation-viewport{scroll-behavior:auto}}
 .installation-sound{position:absolute;bottom:clamp(12px,2vw,26px);right:clamp(12px,2vw,26px);width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(241,239,233,.42);border-radius:50%;background:rgba(0,0,0,.45);color:#f1efe9;cursor:pointer;transition:background .2s ease,border-color .2s ease}
 .installation-sound:hover,.installation-sound:focus-visible{background:rgba(0,0,0,.8);border-color:#f1efe9}
 .installation-sound:focus-visible{outline:2px solid #f1efe9;outline-offset:3px}
@@ -334,12 +343,20 @@ html.archive-horizontal-ready{scrollbar-gutter:stable}
 <section class="short-film" id="short-film" style="cursor:pointer"><video style="pointer-events:none" autoplay muted loop playsinline preload="metadata" poster="../milk-route-40-96-poster-v25.webp"><source src="../milk-route-40-96-v25.mp4" type="video/mp4"></video><button class="short-film-link" id="filmOpen" type="button"><span>Watch the full video</span><span aria-hidden="true">↗&#65038;</span></button></section>
 <section class="statement pad"><div class="label">01 / STATEMENT</div><p class="lead"><em>The Milk Route</em> traces radioactive fallout from nuclear tests in Nevada as it moved into the Dairy Belt, passing through milk, bodies, and generations and leaving clusters of thyroid cancer and long-term illness in its wake. The project is an investigation and interpretation of what was left behind. It asks how we can move forward without first looking back at the damage we have done—to the land, to human bodies, and to generations who inherited consequences they were never told about.</p></section>
 <section class="route pad"><div class="label">03 / THE ROUTE</div><div class="route-intro"><h2>A contamination pathway disguised as an ordinary food chain.</h2></div><div class="route-line" id="milkRouteChain" aria-label="Radioactive contamination pathway from Nevada atmospheric testing through pasture, cow, milk, and the body"><div class="node" style="--delay:0s"><b>NEVADA</b><small>atmospheric testing</small></div><div class="arrow" style="--delay:.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:1.05s"><b>PASTURE</b><small>fallout on forage</small></div><div class="arrow" style="--delay:1.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:2.05s"><b>COW</b><small>biological uptake</small></div><div class="arrow" style="--delay:2.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:3.05s"><b>MILK</b><small>daily distribution</small></div><div class="arrow" style="--delay:3.55s" aria-hidden="true"><span>&gt;</span></div><div class="node" style="--delay:4.05s"><b>BODY</b><small>thyroid / generations</small></div></div></section>
-<section class="installation-loop" aria-label="Nevada installation video">
-  <video id="installationVideo" autoplay muted loop playsinline preload="metadata" poster="./nevada-installation.webp" aria-label="Nevada installation video">
-    <source src="./nevada-installation.mp4" type="video/mp4">
-  </video>
-  <button class="installation-nav prev" id="installationPrev" type="button" aria-label="Previous installation video" aria-controls="installationVideo" hidden><svg viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M50 12H2m0 0 9-9M2 12l9 9"/></svg></button>
-  <button class="installation-nav next" id="installationNext" type="button" aria-label="Next installation video" aria-controls="installationVideo"><svg viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 12h48m0 0-9-9m9 9-9 9"/></svg></button>
+<section class="installation-loop" id="installationGallery" aria-label="Nevada installation videos">
+  <div class="installation-screen" id="installationScreen">
+    <div class="installation-viewport" id="installationViewport" tabindex="0" role="region" aria-label="Scroll or swipe through the installation videos">
+      <div class="installation-track" id="installationTrack">
+        <video id="installationVideo" autoplay muted loop playsinline preload="metadata" poster="./nevada-installation.webp" aria-label="Nevada installation video 1 of 2">
+          <source src="./nevada-installation.mp4" type="video/mp4">
+        </video>
+        <video muted loop playsinline preload="metadata" poster="./milk-installation-second.webp" aria-label="Nevada installation video 2 of 2">
+          <source src="./milk-installation-second.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  <button class="installation-nav prev" id="installationPrev" type="button" aria-label="Previous installation video" aria-controls="installationViewport" hidden><svg viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M50 12H2m0 0 9-9M2 12l9 9"/></svg></button>
+  <button class="installation-nav next" id="installationNext" type="button" aria-label="Next installation video" aria-controls="installationViewport"><svg viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 12h48m0 0-9-9m9 9-9 9"/></svg></button>
   <button class="installation-about-toggle" id="installationAboutToggle" type="button" aria-expanded="false" aria-controls="installationAboutPanel">
     <span>About the installation</span><span class="installation-about-mark" aria-hidden="true">+</span>
   </button>
@@ -350,6 +367,7 @@ html.archive-horizontal-ready{scrollbar-gutter:stable}
     <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
     <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
   </button>
+  </div>
 </section>
 <section class="residue"><div class="closing-pair"><div class="evidence-canvas"><img src="./thyroid.webp" alt="Archival page documenting human thyroid iodine-131 uptake measurement" width="1365" height="2048"></div><img src="./Natalia_Neuhaus-12.webp" alt="Milk bottles casting long shadows on a green surface" width="1365" height="2048"></div></section>
 <figure class="statement-image" id="testScaleImage"><img src="./Natalia_Neuhaus-69.webp" alt="Black-and-white close-up photograph of a cow" width="2048" height="1365"><figcaption class="test-scale-card"><p class="test-scale-measure" aria-hidden="true"><span class="test-scale-band">Between 1951 and 1962, the U.S. Atomic Energy Commission oversaw 100 atmospheric tests in the Nevada desert. Together, they produced about one megaton of explosive force—roughly equivalent to 67 Hiroshima bombs or 48 Nagasaki bombs, and about 28 times the two bombings combined. The fallout did not remain in Nevada; it drifted across the continental United States, settling onto pasture and entering the food chain through milk.</span></p><p class="test-scale-typed"><span class="test-scale-band test-scale-copy" id="testScaleCopy" aria-label="Between 1951 and 1962, the U.S. Atomic Energy Commission oversaw 100 atmospheric tests in the Nevada desert. Together, they produced about one megaton of explosive force—roughly equivalent to 67 Hiroshima bombs or 48 Nagasaki bombs, and about 28 times the two bombings combined. The fallout did not remain in Nevada; it drifted across the continental United States, settling onto pasture and entering the food chain through milk.">Between 1951 and 1962, the U.S. Atomic Energy Commission oversaw 100 atmospheric tests in the Nevada desert. Together, they produced about one megaton of explosive force—roughly equivalent to 67 Hiroshima bombs or 48 Nagasaki bombs, and about 28 times the two bombings combined. The fallout did not remain in Nevada; it drifted across the continental United States, settling onto pasture and entering the food chain through milk.</span></p></figcaption></figure>
@@ -650,62 +668,123 @@ filmModal.onclick=e=>{if(e.target===filmModal||e.target.classList.contains('film
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&filmModal.classList.contains('open'))closeFilm()});
 const testScaleCopy=document.getElementById('testScaleCopy'),testScaleImage=document.getElementById('testScaleImage'),reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(testScaleCopy&&testScaleImage&&!reduceMotion&&'IntersectionObserver'in window){const fullText=testScaleCopy.getAttribute('aria-label');let started=false,index=0;testScaleCopy.textContent='';testScaleCopy.classList.add('is-typing');const typeNext=()=>{if(index>=fullText.length){testScaleCopy.classList.remove('is-typing');testScaleCopy.classList.add('is-complete');return}const character=fullText[index++];testScaleCopy.textContent+=character;const delay=character===' '?38:/[.!?]/.test(character)?420:/[,;:—]/.test(character)?220:55+Math.random()*45;setTimeout(typeNext,delay)};const observer=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting||started)return;started=true;observer.disconnect();typeNext()},{threshold:.15});observer.observe(testScaleImage)}
 
-/* Installation video sequence: one looping clip at a time. */
+/* Installation films: page scrolling drives the full-screen strip on desktop;
+   touch and reduced-motion visitors keep native horizontal swipe. */
 (function(){
-  const video=document.getElementById('installationVideo'),button=document.getElementById('installationSound');
-  if(!video||!button)return;
-  const prev=document.getElementById('installationPrev'),next=document.getElementById('installationNext');
-  const clips=[
-    {src:'./nevada-installation.mp4',poster:'./nevada-installation.webp',label:'Nevada installation video 1 of 2'},
-    {src:'./milk-installation-second.mp4',label:'Nevada installation video 2 of 2'}
-  ];
-  let inView=true,index=0;
-  const syncNavigation=()=>{
-    prev.hidden=index===0;
-    next.hidden=index===clips.length-1;
-    video.setAttribute('aria-label','Nevada installation video '+(index+1)+' of '+clips.length);
-  };
+  const stage=document.getElementById('installationGallery'),screen=document.getElementById('installationScreen'),viewport=document.getElementById('installationViewport'),track=document.getElementById('installationTrack'),button=document.getElementById('installationSound'),prev=document.getElementById('installationPrev'),next=document.getElementById('installationNext');
+  if(!stage||!screen||!viewport||!track||!button||!prev||!next)return;
+  const videos=[...track.querySelectorAll('video')];
+  if(!videos.length)return;
+  const pinQuery=window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const reduceQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  let maxX=0,travel=0,expectedX=0,pinned=false,index=0,inView=false,soundOn=false,pageFrame=0,measureFrame=0,mediaFrame=0;
   const syncButton=()=>{
-    const soundOn=!video.muted;
     button.setAttribute('aria-pressed',String(soundOn));
     button.setAttribute('aria-label',soundOn?'Turn sound off':'Turn sound on');
     button.title=soundOn?'Turn sound off':'Turn sound on';
   };
-  const play=()=>video.play().catch(()=>{});
-  const select=(target,trigger)=>{
-    if(target<0||target>=clips.length||target===index)return;
-    video.pause();
-    index=target;
-    const clip=clips[index],muted=video.muted;
-    if(clip.poster)video.poster=clip.poster;else video.removeAttribute('poster');
-    video.src=clip.src;
-    video.muted=muted;
-    video.load();
-    syncNavigation();
-    if(inView&&!document.hidden)play();
-    if(trigger===document.activeElement&&trigger.hidden){
-      (prev.hidden?next:prev).focus({preventScroll:true});
+  const syncMedia=()=>{
+    const width=viewport.clientWidth;
+    if(!width)return;
+    const x=viewport.scrollLeft;
+    index=clamp(Math.round(x/width),0,videos.length-1);
+    prev.hidden=x<2;
+    next.hidden=x>maxX-2;
+    if((document.activeElement===prev&&prev.hidden)||(document.activeElement===next&&next.hidden)){
+      const other=prev.hidden?next:prev;
+      (other.hidden?viewport:other).focus({preventScroll:true});
     }
+    // Mute inactive clips before enabling the active clip, so the sound never overlaps.
+    videos.forEach((video,i)=>{if(i!==index||!soundOn)video.muted=true});
+    videos.forEach((video,i)=>{
+      const visible=Math.min(x+width,(i+1)*width)-Math.max(x,i*width)>2;
+      const shouldPlay=visible&&inView&&!document.hidden;
+      const shouldMute=!soundOn||i!==index;
+      const changed=video.muted!==shouldMute;
+      video.muted=shouldMute;
+      if(!shouldPlay){if(!video.paused)video.pause();return}
+      if(video.paused||changed)video.play().catch(()=>{
+        // Some browsers require a fresh gesture before a different video can play with sound.
+        if(i===index&&soundOn&&!video.muted&&inView&&!document.hidden){
+          soundOn=false;video.muted=true;syncButton();video.play().catch(()=>{});
+        }
+      });
+    });
   };
-  prev.addEventListener('click',()=>select(index-1,prev));
-  next.addEventListener('click',()=>select(index+1,next));
-  syncNavigation();
-  button.addEventListener('click',()=>{
-    video.muted=!video.muted;
-    syncButton();
-    if(!video.muted)video.play().catch(()=>{video.muted=true;syncButton();play()});
-    else play();
+  const queueMedia=()=>{
+    if(mediaFrame)return;
+    mediaFrame=requestAnimationFrame(()=>{mediaFrame=0;syncMedia()});
+  };
+  const updateFromPage=()=>{
+    if(!pinned||!travel)return;
+    expectedX=clamp(-stage.getBoundingClientRect().top/travel,0,1)*maxX;
+    if(Math.abs(viewport.scrollLeft-expectedX)>1)viewport.scrollLeft=expectedX;
+    expectedX=viewport.scrollLeft;
+    queueMedia();
+  };
+  const queuePageUpdate=()=>{
+    if(pageFrame)return;
+    pageFrame=requestAnimationFrame(()=>{pageFrame=0;updateFromPage();queueMedia()});
+  };
+  const measure=()=>{
+    pinned=pinQuery.matches;
+    stage.classList.toggle('is-pinned',pinned);
+    const width=viewport.clientWidth,height=viewport.clientHeight;
+    if(!width||!height)return;
+    maxX=Math.max(0,viewport.scrollWidth-width);
+    travel=pinned&&maxX?maxX*height/width:0;
+    if(pinned)stage.style.setProperty('--installation-stage-height',(height+travel+1)+'px');
+    else stage.style.removeProperty('--installation-stage-height');
+    if(pinned)updateFromPage();
+    syncMedia();
+  };
+  const queueMeasure=()=>{
+    if(measureFrame)return;
+    measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure()});
+  };
+  const goTo=direction=>{
+    const width=viewport.clientWidth;
+    if(!width)return;
+    const x=viewport.scrollLeft;
+    const targetIndex=direction>0?Math.floor((x+2)/width)+1:Math.ceil((x-2)/width)-1;
+    const target=clamp(targetIndex*width,0,maxX);
+    const behavior=reduceQuery.matches?'instant':'smooth';
+    if(pinned&&travel){
+      const top=window.scrollY+stage.getBoundingClientRect().top;
+      window.scrollTo({top:top+(target/maxX)*travel,behavior});
+    }else viewport.scrollTo({left:target,behavior});
+  };
+  prev.addEventListener('click',()=>goTo(-1));
+  next.addEventListener('click',()=>goTo(1));
+  viewport.addEventListener('keydown',event=>{
+    if(event.target!==viewport||!['ArrowRight','ArrowLeft'].includes(event.key))return;
+    event.preventDefault();goTo(event.key==='ArrowRight'?1:-1);
   });
-  video.addEventListener('volumechange',syncButton);
+  viewport.addEventListener('scroll',()=>{
+    if(pinned&&maxX&&Math.abs(viewport.scrollLeft-expectedX)>2){
+      expectedX=viewport.scrollLeft;
+      const top=window.scrollY+stage.getBoundingClientRect().top;
+      window.scrollTo({top:top+(expectedX/maxX)*travel,behavior:'instant'});
+    }
+    queueMedia();
+  },{passive:true});
+  button.addEventListener('click',()=>{soundOn=!soundOn;syncButton();syncMedia()});
+  document.addEventListener('visibilitychange',syncMedia);
   if('IntersectionObserver' in window){
-    const observer=new IntersectionObserver(entries=>{
-      inView=entries[0].isIntersecting;
-      if(inView&&!document.hidden)play();else video.pause();
-    },{threshold:0});
-    observer.observe(video);
+    const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;syncMedia()},{threshold:0});
+    observer.observe(screen);
+  }else{
+    const updateVisible=()=>{const rect=screen.getBoundingClientRect();inView=rect.bottom>0&&rect.top<window.innerHeight;syncMedia()};
+    window.addEventListener('scroll',updateVisible,{passive:true});updateVisible();
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&inView)play();else video.pause()});
-  syncButton();
+  videos.forEach((video,i)=>video.setAttribute('aria-label','Nevada installation video '+(i+1)+' of '+videos.length));
+  window.addEventListener('scroll',queuePageUpdate,{passive:true});
+  window.addEventListener('resize',queueMeasure,{passive:true});
+  if(pinQuery.addEventListener)pinQuery.addEventListener('change',queueMeasure);
+  else pinQuery.addListener(queueMeasure);
+  if('ResizeObserver' in window)new ResizeObserver(queueMeasure).observe(viewport);
+  syncButton();measure();
 })();
 
 
